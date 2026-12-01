@@ -55,6 +55,7 @@
       <div class="nav">
         <button class="active" data-page="dashboard">▦　Dashboard</button>
         <button data-page="sales">↗　Ventas</button>
+        <button data-page="billing">▧　Facturación</button>
         <button data-page="expenses">↘　Gastos</button>
         <button data-page="products">▤　Inventario</button>
         <button data-page="alerts">♧　Alertas</button>
@@ -74,9 +75,31 @@
         <div class="panel"><h2>Actividad reciente</h2><div id="recentList" class="muted">Cargando datos...</div></div>
       </section>
       <section id="page-sales" class="hidden">
-        <div class="panel"><h2>Registrar venta</h2><div class="formrow"><div><label>Descripción</label><input id="saleDescription" placeholder="Venta del día"></div><div><label>Monto</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div></div><button id="addSale" style="margin-top:14px">Guardar venta</button></div>
+        div class="panel"><h2>Registrar venta</h2><div class="formrow"><div><label>Descripción</label><input id="saleDescription" placeholder="Venta del día"></div><div><label>Monto</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div></div><button id="addSale" style="margin-top:14px">Guardar venta</button></div>
         <div class="panel"><h2>Ventas</h2><div id="salesTable"></div></div>
-      </section>
+      </section> <section id="page-billing" class="hidden">
+  <div class="panel">
+    <h2>Nueva factura</h2>
+    <label>Cliente</label>
+    <input id="invoiceClient" placeholder="Nombre del cliente">
+    <label>Producto o servicio</label>
+    <input id="invoiceDescription" placeholder="Descripción">
+    <div class="formrow">
+      <div>
+        <label>Cantidad</label>
+        <input id="invoiceQuantity" type="number" min="1" value="1">
+      </div>
+      <div>
+        <label>Precio unitario</label>
+        <input id="invoicePrice" type="number" min="0" step="0.01">
+      </div>
+    </div>
+    <label>Impuesto (%)</label>
+    <input id="invoiceTax" type="number" min="0" value="22">
+    <button id="calculateInvoice">Calcular total</button>
+    <div id="invoiceTotal" class="notice">Total: $0.00</div>
+  </div>
+</section>
       <section id="page-expenses" class="hidden">
         <div class="panel"><h2>Registrar gasto</h2><div class="formrow"><div><label>Descripción</label><input id="expenseDescription" placeholder="Compra de materiales"></div><div><label>Monto</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div></div><button id="addExpense" style="margin-top:14px">Guardar gasto</button></div>
         <div class="panel"><h2>Gastos</h2><div id="expensesTable"></div></div>
@@ -155,8 +178,34 @@ sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   $('addExpense').onclick=async()=>{try{await addRecord('gastos',{descripcion:$('expenseDescription').value,monto:Number($('expenseAmount').value),fecha:new Date().toISOString().slice(0,10)},['expenseDescription','expenseAmount']);}catch(e){message('appMsg',e.message,true);}};
   $('addProduct').onclick=async()=>{try{await addRecord('productos',{nombre:$('productName').value,cantidad:Number($('productQuantity').value),precio:Number($('productPrice').value)},['productName','productQuantity','productPrice']);}catch(e){message('appMsg',e.message,true);}};
   $('logoutBtn').onclick=async()=>{await sb.auth.signOut();user=null;company=null;show('auth');};
-  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===b));['dashboard','sales','expenses','products','alerts'].forEach(p=>$('page-'+p).classList.toggle('hidden',p!==b.dataset.page));$('pageTitle').textContent=({dashboard:'Dashboard',sales:'Ventas',expenses:'Gastos',products:'Inventario',alerts:'Alertas'})[b.dataset.page];});
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===b));
+  ['dashboard','sales','billing','expenses','products','alerts'].forEach(p=>$('page-'+p).classList.toggle('hidden',p!==b.dataset.page));
+  $('pageTitle').textContent=({dashboard:'Dashboard',sales:'Ventas',billing:'Facturación',expenses:'Gastos',products:'Inventario',alerts:'Alertas'})[b.dataset.page];
+});
+  
+  $('calculateInvoice').onclick = () => {
+    const quantity = Number($('invoiceQuantity').value);
+    const price = Number($('invoicePrice').value);
+    const tax = Number($('invoiceTax').value);
 
+    if (quantity <= 0 || price < 0 || tax < 0 ||
+        !Number.isFinite(quantity) ||
+        !Number.isFinite(price) ||
+        !Number.isFinite(tax)) {
+      $('invoiceTotal').textContent = 'Revisá los valores.';
+      return;
+    }
+
+    const subtotal = quantity * price;
+    const taxAmount = subtotal * tax / 100;
+    const total = subtotal + taxAmount;
+
+    $('invoiceTotal').textContent =
+      'Subtotal: ' + money(subtotal) +
+      ' | Impuesto: ' + money(taxAmount) +
+      ' | TOTAL: ' + money(total);
+  };
 })();
 </script>
 </body>
