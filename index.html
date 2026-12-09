@@ -156,6 +156,32 @@ function show(id){['auth','companySetup','app'].forEach(x=>$(x).classList.toggle
     $('productsTable').innerHTML=table(products,[['nombre','Producto'],['cantidad','Cantidad'],['precio','Precio']]);
     $('recentList').innerHTML=table([...sales.slice(0,4).map(x=>({...x,tipo:'Venta'})),...expenses.slice(0,4).map(x=>({...x,tipo:'Gasto'}))].sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha))).slice(0,7),[['tipo','Tipo'],['descripcion','Descripción'],['monto','Monto'],['fecha','Fecha']]);
     $('alertsList').innerHTML=alerts.length?alerts.map(x=>'<div class="notice '+(x.prioridad==='urgente'?'error':'')+'"><b>'+x.titulo+'</b><br>'+x.mensaje+'<br><small>'+new Date(x.creada_en).toLocaleString('es-UY')+'</small></div>').join(''):'No hay alertas por ahora.';
+        const rop = $('ropAnalysis');
+
+    if (rop) {
+      const units = products.reduce((n,x) => n + Number(x.cantidad || 0), 0);
+
+      let recommendation = '';
+
+      if (sales.length === 0) {
+        recommendation = 'Todavía no hay ventas registradas para analizar.';
+      } else if (st === 0) {
+        recommendation = 'Revisá tus ventas: el total registrado es cero.';
+      } else if (et > st) {
+        recommendation = 'Atención: tus gastos superan tus ventas.';
+      } else {
+        recommendation = 'Tus ventas superan tus gastos. Seguí controlando tus resultados.';
+      }
+
+      rop.textContent =
+        'ANÁLISIS DE RONEY' +
+        '\nVentas consultadas: ' + money(st) +
+        '\nGastos consultados: ' + money(et) +
+        '\nResultado: ' + money(st-et) +
+        '\nProductos: ' + products.length +
+        '\nUnidades en inventario: ' + units +
+        '\n\nRECOMENDACIÓN DE ROP: ' + recommendation;
+    }
   }
   async function addRecord(tableName, payload, inputs){
     const {error}=await sb.from(tableName).insert({...payload,empresa_id:company.id});
