@@ -17,7 +17,7 @@
     .brand{font-size:25px;font-weight:850;letter-spacing:2px;color:var(--blue);padding:3px 12px 26px}.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:650}
     .nav{display:grid;gap:6px}.nav button{background:transparent;color:#52647b;text-align:left;font-weight:600}.nav button.active,.nav button:hover{background:#eaf3ff;color:var(--blue)}
     .main{padding:28px;max-width:1300px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}
-    h1{font-size:27px;margin:0 0 5px}h2{font-size:18px;margin:0 0 16px}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+    h1{font-size:27px;margin:0 0 5<px}h2{font-size:18px;margin:0 0 16px}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
     .card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.metric{font-size:26px;font-weight:800;margin-top:10px}.metric-label{font-size:13px;color:var(--muted)}
     .panel{margin-top:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .notice{padding:12px 14px;border-radius:10px;background:#eef5ff;color:#24558a;margin:12px 0;font-size:13px}
@@ -59,6 +59,7 @@
         <button data-page="expenses">↘　Gastos</button>
         <button data-page="products">▤　Inventario</button>
         <button data-page="alerts">♧　Alertas</button>
+        <button data-page="rop">🤖　ROP AI</button>
       </div>
       <div style="margin-top:auto;padding:18px 8px 4px"><div id="userEmail" class="muted" style="font-size:12px;overflow-wrap:anywhere"></div><button class="secondary" id="logoutBtn" style="width:100%;margin-top:10px">Cerrar sesión</button></div>
     </aside>
@@ -74,12 +75,24 @@
         </div>
         <div class="panel"><h2>Actividad reciente</h2><div id="recentList" class="muted">Cargando datos...</div></div>
       </section>
+      <section id="page-rop" class="hidden">
+  <div class="panel">
+    <h2>🤖 ROP AI</h2>
+    <p>Tu asistente inteligente de gestión empresarial.</p>
+    <div class="notice">
+      ROP está preparado para analizar tu empresa.
+    </div>
+    <div id="ropAnalysis">
+      Próximamente: análisis de ventas, gastos, ganancias e inventario.
+    </div>
+  </div>
+</section>
       <section id="page-sales" class="hidden">
 <div class="panel"><h2>Registrar venta</h2><div class="formrow"><div><label>Descripción</label><input id="saleDescription" placeholder="Venta del día"></div><div><label>Monto</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div></div><button id="addSale" style="margin-top:14px">Guardar venta</button></div>
         <div class="panel"><h2>Ventas</h2><div id="salesTable"></div></div>
-     </section> <section id="page-billing" class="hidden">
+     </section><section id="page-billing" class="hidden">
   <div class="panel">
-    <h2>Nueva factura</h2>
+ <h2>Nueva factura</h2>
     <label>Cliente</label>
     <input id="invoiceClient" placeholder="Nombre del cliente">
     <label>Producto o servicio</label>
@@ -205,6 +218,21 @@ sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       'Subtotal: ' + money(subtotal) +
       ' | Impuesto: ' + money(taxAmount) +
       ' | TOTAL: ' + money(total);
+  };
+    const ropButton = document.querySelector('[data-page="rop"]');
+
+  ropButton.onclick = () => {
+    document.querySelectorAll('.main section[id^="page-"]').forEach(section => {
+      section.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.nav button').forEach(button => {
+      button.classList.remove('active');
+    });
+
+    ropButton.classList.add('active');
+    document.getElementById('page-rop').classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = 'ROP AI';
   };
 })();
 </script>
